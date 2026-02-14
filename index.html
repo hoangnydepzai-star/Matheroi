@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OMNI-KITTY • ULTIMATE PRO MAX v7.0</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* ========== VARIABLES & RESET ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Poppins', 'Segoe UI', 'Courier New', monospace;
+        }
+        
+        body {
+            background: radial-gradient(circle at 0% 0%, #0a0a20, #000010);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            color: #f0f4ff;
+        }
+        
+        /* ========== CONTAINER CHÍNH ========== */
+        .omni-container {
+            max-width: 1800px;
+            width: 100%;
+            background: rgba(5, 5, 20, 0.85);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 100px 100px 60px 60px;
+            box-shadow: 0 50px 100px -30px #000, 0 0 0 2px rgba(255, 215, 0, 0.2) inset, 0 0 80px rgba(147, 112, 219, 0.4);
+            padding: 40px;
+            position: relative;
+            transition: 0.3s;
+        }
+        
+        /* Hiệu ứng nền động */
+        .omni-bg {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 105, 180, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(72, 209, 204, 0.08) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 30px);
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        
+        /* ========== HEADER SIÊU CẤP ========== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .brand-icon {
+            font-size: 80px;
+            filter: drop-shadow(0 0 30px #ff69b4);
+            animation: float 3s ease infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .brand-text h1 {
+            font-size: 52px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #ffa500, #ff69b4, #9370db, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 4px;
+            text-shadow: 0 0 30px rgba(255,215,0,0.5);
+        }
+        
+        .version-badge {
+            background: linear-gradient(90deg, #ffd700, #ff69b4);
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 20px;
+            color: black;
+            box-shadow: 0 0 40px #ffd700;
+        }
+        
+        .live-status {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 12px 35px;
+            border-radius: 60px;
+            border: 1px solid #ffd700;
+        }
+        
+        .pulse {
+            width: 16px;
+            height: 16px;
+            background: #ff4d4d;
+            border-radius: 50%;
+            animation: pulse 1.2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 #ff4d4d; }
+            70% { box-shadow: 0 0 0 20px rgba(255, 77, 77, 0); }
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            background: #ffd70022;
+            padding: 8px 20px;
+            border-radius: 40px;
+        }
+        
+        /* ========== TAB NAVIGATION ========== */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 80px;
+        }
+        
+        .tab {
+            padding: 18px 32px;
+            border-radius: 60px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #b0c4de;
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .tab.active {
+            background: linear-gradient(145deg, #1a1a3a, #0f0f2a);
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            box-shadow: 0 0 40px #ffd70066;
+        }
+        
+        .tab:hover:not(.active) {
+            border-color: #9370db;
+            color: white;
+        }
+        
+        /* ========== PANELS ========== */
+        .panel {
+            display: none;
+            background: rgba(10, 10, 25, 0.8);
+            backdrop-filter: blur(25px);
+            border-radius: 70px;
+            padding: 40px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+        
+        .panel.active-panel {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0.5; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.4);
+            padding-bottom: 25px;
+        }
+        
+        .panel-title {
+            font-size: 36px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #fff5e6, #ffdab9, #e6e6fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* ========== GRID SYSTEMS ========== */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+        .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 15px; }
+        
+        @media (max-width: 1400px) {
+            .grid-3, .grid-4, .grid-5, .grid-6 { grid-template-columns: 1fr; }
+        }
+        
+        /* ========== CARDS ========== */
+        .card {
+            background: rgba(15, 15, 35, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 50px;
+            padding: 30px;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            transition: 0.3s;
+            height: 100%;
+        }
+        
+        .card:hover {
+            border-color: #ffd700;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+            transform: translateY(-8px);
+            background: rgba(20, 20, 45, 0.9);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #ffd700;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            border-bottom: 1px dashed #5a4e8a;
+            padding-bottom: 20px;
+        }
+        
+        /* ========== INPUT COMPONENTS ========== */
+        .input-glass {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #5a4e8a;
+            border-radius: 40px;
+            padding: 22px 32px;
+            color: #50fa7b;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            outline: none;
+            transition: 0.3s;
+        }
+        
+        .input-glass:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 50px #ffd70080;
+        }
+        
+        /* ========== BUTTONS ========== */
+        .btn-primary {
+            background: linear-gradient(145deg, #ffd700, #ffa500);
+            border: none;
+            padding: 20px 40px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: black;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 12px 0 #b8860b, 0 0 50px #ffd700;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #b8860b, 0 0 70px #ffd700;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #9370db;
+            color: white;
+            padding: 18px 35px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #9370db33;
+            border-color: #ffd700;
+            box-shadow: 0 0 40px #9370db;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(145deg, #ff4d4d, #cc0000);
+            border: none;
+            padding: 18px 35px;
+            border-radius: 60px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #990000;
+        }
+        
+        /* ========== BADGES ========== */
+        .badge {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .badge-gold { background: #ffd70022; border: 1px solid #ffd700; color: #ffd700; }
+        .badge-purple { background: #9370db22; border: 1px solid #9370db; color: #e6e6fa; }
+        .badge-green { background: #00c85322; border: 1px solid #00c853; color: #b9f6ca; }
+        .badge-red { background: #ff4d4d22; border: 1px solid #ff4d4d; color: #ffb3b3; }
+        .badge-blue { background: #00b0ff22; border: 1px solid #00b0ff; color: #b3e5fc; }
+        
+        /* ========== VALUE DISPLAYS ========== */
+        .value-xxl { font-size: 84px; font-weight: 900; line-height: 1; }
+        .value-xl { font-size: 56px; font-weight: 800; }
+        .value-lg { font-size: 42px; font-weight: 800; }
+        .value-md { font-size: 32px; font-weight: 700; }
+        
+        /* ========== CHART CONTAINERS ========== */
+        .chart-container {
+            height: 280px;
+            width: 100%;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        /* ========== AI PANEL ĐẶC BIỆT ========== */
+        .ai-panel {
+            background: linear-gradient(145deg, #1a1e45, #0f1235);
+            border-radius: 60px;
+            padding: 40px;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 80px #ffd70044, inset 0 0 40px #ffd70033;
+            margin: 30px 0;
+        }
+        
+        /* ========== TOAST ========== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 30, 0.98);
+            backdrop-filter: blur(30px);
+            border-left: 15px solid #ffd700;
+            padding: 22px 50px;
+            border-radius: 80px;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            display: none;
+            align-items: center;
+            gap: 20px;
+            z-index: 9999;
+            box-shadow: 0 30px 80px black;
+            border: 1px solid rgba(255, 215, 0, 0.6);
+        }
+        
+        /* ========== PROGRESS BAR ========== */
+        .progress {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 30px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff69b4);
+            border-radius: 30px;
+            width: 0%;
+            transition: 0.3s;
+        }
+        
+        /* ========== SLIDER ========== */
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        input[type=range] {
+            width: 100%;
+            height: 14px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #ffd700, #ff69b4);
+            border-radius: 30px;
+            outline: none;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 30px #ffd700;
+            border: 4px solid #ffd700;
+            cursor: pointer;
+        }
+        
+        /* ========== HISTORY SCROLL ========== */
+        .history-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 30px;
+        }
+        
+        /* ========== TABLE ========== */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th {
+            text-align: left;
+            padding: 15px;
+            color: #ffd700;
+            border-bottom: 2px solid #ffd700;
+        }
+        
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #5a4e8a;
+        }
+        
+        /* ========== MODAL ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(15px);
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .modal-content {
+            background: #1a1a3a;
+            border-radius: 80px;
+            padding: 50px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid #ffd700;
+        }
+        
+        /* ========== ANIMATIONS ========== */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1000px) {
+            .omni-container { padding: 20px; }
+            .value-xxl { font-size: 56px; }
+            .tabs { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="omni-container">
+        <div class="omni-bg"></div>
+        
+        <!-- ========== HEADER ========== -->
+        <div class="header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>OMNI-KITTY 7.0</h1>
+                    <span class="version-badge"><i class="fas fa-robot"></i> AI SUPERCOMPUTER</span>
+                </div>
+            </div>
+            <div class="live-status">
+                <span class="pulse"></span>
+                <span style="font-weight: 700;">15 MODULES</span>
+                <div class="user-stats">
+                    <i class="fas fa-users"></i> <span id="onlineUsers">1,284</span>
+                    <i class="fas fa-database"></i> <span id="dbSize">2.4GB</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== TABS ========== -->
+        <div class="tabs">
+            <div class="tab active" data-tab="dashboard"><i class="fas fa-home"></i> DASHBOARD</div>
+            <div class="tab" data-tab="hash"><i class="fas fa-hashtag"></i> HASH</div>
+            <div class="tab" data-tab="taixiu"><i class="fas fa-dice-d6"></i> TÀI XỈU</div>
+            <div class="tab" data-tab="crypto"><i class="fab fa-bitcoin"></i> CRYPTO</div>
+            <div class="tab" data-tab="stock"><i class="fas fa-chart-line"></i> STOCK</div>
+            <div class="tab" data-tab="ai"><i class="fas fa-brain"></i> AI</div>
+            <div class="tab" data-tab="xoso"><i class="fas fa-dice-d20"></i> XỔ SỐ</div>
+            <div class="tab" data-tab="baccarat"><i class="fas fa-cards"></i> BACCARAT</div>
+            <div class="tab" data-tab="rng"><i class="fas fa-random"></i> RNG</div>
+            <div class="tab" data-tab="weather"><i class="fas fa-cloud-sun"></i> WEATHER</div>
+            <div class="tab" data-tab="news"><i class="fas fa-newspaper"></i> NEWS</div>
+            <div class="tab" data-tab="settings"><i class="fas fa-gear"></i> SETTINGS</div>
+        </div>
+        
+        <!-- ========== PANEL DASHBOARD ========== -->
+        <div id="panel-dashboard" class="panel active-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-home"></i> DASHBOARD TỔNG HỢP
+                </div>
+                <div class="badge badge-gold"><i class="fas fa-clock"></i> Cập nhật: vừa xong</div>
+            </div>
+            
+            <!-- Thống kê nhanh -->
+            <div class="grid-4">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-hashtag"></i> HASH</div>
+                    <div class="value-xl" style="color: #50fa7b;">1,284</div>
+                    <div>lượt phân tích hôm nay</div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-dice-d6"></i> TÀI XỈU</div>
+                    <div class="value-xl" style="color: #ffd700;">78%</div>
+                    <div>tỉ lệ dự đoán đúng</div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fab fa-bitcoin"></i> CRYPTO</div>
+                    <div class="value-xl" style="color: #f7931a;">$67.4K</div>
+                    <div>BTC +2.4%</div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-brain"></i> AI</div>
+                    <div class="value-xl" style="color: #9370db;">92%</div>
+                    <div>độ chính xác</div>
+                </div>
+            </div>
+            
+            <!-- Biểu đồ tổng quan -->
+            <div class="grid-2" style="margin-top: 30px;">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-line"></i> HIỆU SUẤT AI</div>
+                    <div class="chart-container">
+                        <canvas id="dashboardChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-globe"></i> THỊ TRƯỜNG</div>
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>📈 VN-INDEX</span>
+                            <span style="color: #00c853;">1,284.5 +4.2</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>₿ BTC</span>
+                            <span style="color: #00c853;">$67,420 +2.4%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Ξ ETH</span>
+                            <span style="color: #ff4d4d;">$3,250 -1.1%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hoạt động gần đây -->
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-header"><i class="fas fa-history"></i> HOẠT ĐỘNG GẦN ĐÂY</div>
+                <div class="history-scroll" id="recentActivities">
+                    <div class="badge badge-purple">🔍 Phân tích hash MD5</div>
+                    <div class="badge badge-green">🎲 Dự đoán Tài Xỉu: TÀI (82%)</div>
+                    <div class="badge badge-gold">₿ Cập nhật giá Bitcoin</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL HASH (NÂNG CẤP) ========== -->
+        <div id="panel-hash" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-shield-haltered"></i> HASH CRYPT v5.0
+                </div>
+                <div class="badge badge-gold"><i class="fas fa-microchip"></i> 20+ THUẬT TOÁN</div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-key"></i> NHẬP DỮ LIỆU</div>
+                    <input type="text" id="hashInput" class="input-glass" placeholder="Nhập hash hoặc text...">
+                    
+                    <div class="grid-2" style="margin-top: 25px;">
+                        <button id="hashAnalyzeBtn" class="btn-primary">PHÂN TÍCH</button>
+                        <button id="hashClearBtn" class="btn-danger">XÓA</button>
+                    </div>
+                    
+                    <div class="grid-3" style="margin-top: 25px;">
+                        <div><span style="color: #b0c4de;">Độ dài</span><br><span id="hashLength" class="value-lg">0</span></div>
+                        <div><span style="color: #b0c4de;">Entropy</span><br><span id="hashEntropy" class="value-lg">0.00</span></div>
+                        <div><span style="color: #b0c4de;">Loại</span><br><span id="hashType" class="badge badge-purple">---</span></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-crystal-ball"></i> KẾT QUẢ</div>
+                    <div id="hashResult" style="background: #0a0c14; padding: 25px; border-radius: 30px; word-break: break-all; border: 1px solid #9370db; min-height: 150px;">
+                        🔐 Chưa phân tích
+                    </div>
+                    
+                    <div style="margin-top: 25px;">
+                        <div style="color: #ffd700; margin-bottom: 15px;">📊 THUẬT TOÁN</div>
+                        <div id="algoGrid" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tạo hash -->
+            <div class="ai-panel" style="margin-top: 30px;">
+                <div class="grid-5">
+                    <button class="btn-secondary" onclick="generateHash('MD5')"><i class="fas fa-hashtag"></i> MD5</button>
+                    <button class="btn-secondary" onclick="generateHash('SHA1')"><i class="fas fa-shield"></i> SHA-1</button>
+                    <button class="btn-secondary" onclick="generateHash('SHA256')"><i class="fas fa-lock"></i> SHA-256</button>
+                    <button class="btn-secondary" onclick="generateHash('SHA512')"><i class="fas fa-lock"></i> SHA-512</button>
+                    <button class="btn-secondary" onclick="generateHash('RIPEMD160')"><i class="fas fa-dice"></i> RIPEMD-160</button>
+                </div>
+            </div>
+            
+            <!-- Lịch sử hash -->
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-header"><i class="fas fa-history"></i> LỊCH SỬ TRA CỨU</div>
+                <div id="hashHistory" class="history-scroll" style="max-height: 150px;"></div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL TÀI XỈU (NÂNG CẤP) ========== -->
+        <div id="panel-taixiu" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-dice-d6"></i> TÀI XỈU SUPER AI
+                </div>
+                <div class="badge badge-green"><i class="fas fa-chart-line"></i> 12 THUẬT TOÁN</div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-plus-circle"></i> NHẬP KẾT QUẢ</div>
+                    <div class="grid-2" style="gap: 15px;">
+                        <button id="taiBtn" class="btn-secondary" style="background: #00c85322; border-color: #00c853;">🎲 TÀI</button>
+                        <button id="xiuBtn" class="btn-secondary" style="background: #ff4d4d22; border-color: #ff4d4d;">⚀ XỈU</button>
+                    </div>
+                    <button id="addTxBtn" class="btn-primary" style="margin-top: 20px;">THÊM KẾT QUẢ</button>
+                    
+                    <div class="grid-3" style="margin-top: 25px;">
+                        <div><span style="color: #00c853;">TÀI</span><br><span id="taiStat" class="value-lg">0</span></div>
+                        <div><span style="color: #ff4d4d;">XỈU</span><br><span id="xiuStat" class="value-lg">0</span></div>
+                        <div><span style="color: #ffd700;">TỔNG</span><br><span id="totalStat" class="value-lg">0</span></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-pie"></i> THỐNG KÊ</div>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="txPieChart"></canvas>
+                    </div>
+                    <div class="progress" style="margin-top: 20px;">
+                        <div id="taiProgress" class="progress-bar" style="width: 0%; background: #00c853;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lịch sử -->
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-header"><i class="fas fa-history"></i> LỊCH SỬ 50 VÁN</div>
+                <div id="txHistoryList" class="history-scroll" style="max-height: 150px; flex-direction: row; flex-wrap: wrap;"></div>
+            </div>
+            
+            <!-- AI Dự đoán -->
+            <div class="ai-panel" style="margin-top: 30px;">
+                <div class="grid-2">
+                    <div>
+                        <span style="color: #b0c4de;">DỰ ĐOÁN VÁN TIẾP THEO</span>
+                        <div id="txPrediction" class="value-xxl" style="color: #ffd700;">---</div>
+                        <div class="progress">
+                            <div id="txProgressBar" class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <span style="color: #b0c4de;">PHÂN TÍCH CẦU</span>
+                        <div id="txPattern" style="font-size: 28px; margin: 25px 0;">⚖️ Chờ dữ liệu</div>
+                        <button id="predictTxBtn" class="btn-primary">
+                            <i class="fas fa-wand-magic-sparkles"></i> PHÂN TÍCH NGAY
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Chi tiết thuật toán -->
+                <div class="grid-3" style="margin-top: 30px;">
+                    <div class="badge badge-purple">Bệt: <span id="bệtProb">0%</span></div>
+                    <div class="badge badge-purple">1-1: <span id="cau11Prob">0%</span></div>
+                    <div class="badge badge-purple">2-2: <span id="cau22Prob">0%</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL CRYPTO (NÂNG CẤP) ========== -->
+        <div id="panel-crypto" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fab fa-bitcoin"></i> CRYPTO MARKET • REAL-TIME
+                </div>
+                <div class="badge badge-gold"><i class="fas fa-bolt"></i> 10s UPDATE</div>
+            </div>
+            
+            <div class="grid-3">
+                <!-- BTC -->
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <i class="fab fa-bitcoin" style="font-size: 60px; color: #f7931a;"></i>
+                        <div>
+                            <div style="font-size: 28px; font-weight: 800;">BTC/USDT</div>
+                            <div style="color: #b0c4de;">Bitcoin</div>
+                        </div>
+                    </div>
+                    <div id="btcPrice" class="value-xl" style="color: #f7931a; margin: 20px 0;">$67,420</div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>24h Change</span>
+                        <span id="btcChange" style="color: #00c853; font-weight: 700;">+2.45%</span>
+                    </div>
+                    <div class="progress" style="margin-top: 15px;">
+                        <div class="progress-bar" style="width: 65%; background: #f7931a;"></div>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <span class="badge badge-gold">RSI: 62</span>
+                        <span class="badge badge-green">MUA</span>
+                    </div>
+                </div>
+                
+                <!-- ETH -->
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <i class="fab fa-ethereum" style="font-size: 60px; color: #627eea;"></i>
+                        <div>
+                            <div style="font-size: 28px; font-weight: 800;">ETH/USDT</div>
+                            <div style="color: #b0c4de;">Ethereum</div>
+                        </div>
+                    </div>
+                    <div id="ethPrice" class="value-xl" style="color: #627eea; margin: 20px 0;">$3,250</div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>24h Change</span>
+                        <span id="ethChange" style="color: #ff4d4d; font-weight: 700;">-1.12%</span>
+                    </div>
+                    <div class="progress" style="margin-top: 15px;">
+                        <div class="progress-bar" style="width: 38%; background: #627eea;"></div>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <span class="badge badge-red">RSI: 38</span>
+                        <span class="badge badge-red">BÁN</span>
+                    </div>
+                </div>
+                
+                <!-- SOL -->
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <i class="fas fa-sun" style="font-size: 60px; color: #9945ff;"></i>
+                        <div>
+                            <div style="font-size: 28px; font-weight: 800;">SOL/USDT</div>
+                            <div style="color: #b0c4de;">Solana</div>
+                        </div>
+                    </div>
+                    <div id="solPrice" class="value-xl" style="color: #9945ff; margin: 20px 0;">$145.80</div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>24h Change</span>
+                        <span id="solChange" style="color: #00c853; font-weight: 700;">+5.67%</span>
+                    </div>
+                    <div class="progress" style="margin-top: 15px;">
+                        <div class="progress-bar" style="width: 71%; background: #9945ff;"></div>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <span class="badge badge-green">RSI: 71</span>
+                        <span class="badge badge-green">MUA MẠNH</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Biểu đồ thị trường -->
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-header"><i class="fas fa-chart-candlestick"></i> BIỂU ĐỒ THỊ TRƯỜNG</div>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="cryptoChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Phân tích kỹ thuật -->
+            <div class="grid-2" style="margin-top: 30px;">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-simple"></i> CHỈ BÁO KỸ THUẬT</div>
+                    <table class="table">
+                        <tr><th>Chỉ báo</th><th>Giá trị</th><th>Tín hiệu</th></tr>
+                        <tr><td>RSI (14)</td><td>62.4</td><td class="badge-green">Trung tính</td></tr>
+                        <tr><td>MACD</td><td>234.5</td><td class="badge-green">MUA</td></tr>
+                        <tr><td>MA (50)</td><td>$65,200</td><td class="badge-gold">Hỗ trợ</td></tr>
+                    </table>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-newspaper"></i> TIN TỨC</div>
+                    <div id="cryptoNews" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>🚀 ETF Bitcoin ghi nhận dòng tiền kỷ lục $500M</div>
+                        <div>📊 Ethereum nâng cấp Dencun thành công</div>
+                        <div>⚡ Solana đạt ATR mới về số lượng giao dịch</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL AI TỔNG HỢP (NÂNG CẤP) ========== -->
+        <div id="panel-ai" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-brain"></i> AI SUPERCOMPUTER v7.0
+                </div>
+                <div class="badge badge-gold"><i class="fas fa-crown"></i> QUANTUM AI</div>
+            </div>
+            
+            <!-- Tham số đầu vào -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-sliders-h"></i> THAM SỐ</div>
+                    
+                    <div class="slider-container">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Độ biến động</span>
+                            <span id="volVal" style="color: #ffd700;">65%</span>
+                        </div>
+                        <input type="range" id="volSlider" min="0" max="100" value="65">
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Khối lượng</span>
+                            <span id="volmVal" style="color: #ffd700;">42%</span>
+                        </div>
+                        <input type="range" id="volmSlider" min="0" max="100" value="42">
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Tâm lý thị trường</span>
+                            <span id="sentVal" style="color: #ffd700;">78%</span>
+                        </div>
+                        <input type="range" id="sentSlider" min="0" max="100" value="78">
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Độ tin cậy AI</span>
+                            <span id="aiConfSliderVal">85%</span>
+                        </div>
+                        <input type="range" id="aiConfSlider" min="0" max="100" value="85">
+                    </div>
+                    
+                    <button id="runAIBtn" class="btn-primary" style="margin-top: 25px;">
+                        <i class="fas fa-crown"></i> CHẠY AI LƯỢNG TỬ
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-pie"></i> DỰ BÁO ĐA CHIỀU</div>
+                    <div class="grid-3">
+                        <div class="badge badge-gold">TÀI XỈU</div>
+                        <div class="badge badge-gold">BITCOIN</div>
+                        <div class="badge badge-gold">HASH</div>
+                        <div id="aiTx" class="value-lg">---</div>
+                        <div id="aiBtc" class="value-lg">---</div>
+                        <div id="aiHash" class="value-lg">---</div>
+                    </div>
+                    
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="aiRadarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Kết quả chi tiết -->
+            <div class="ai-panel" style="margin-top: 30px;">
+                <div class="grid-4">
+                    <div><span style="color: #b0c4de;">Xác suất TÀI</span><br><span class="value-lg" id="probTai">0%</span></div>
+                    <div><span style="color: #b0c4de;">Xác suất XỈU</span><br><span class="value-lg" id="probXiu">0%</span></div>
+                    <div><span style="color: #b0c4de;">Xu hướng BTC</span><br><span class="value-lg" id="trendBtc">⚖️</span></div>
+                    <div><span style="color: #b0c4de;">Độ tin cậy</span><br><span class="value-lg" id="aiConfidence">0%</span></div>
+                </div>
+            </div>
+            
+            <!-- Lịch sử AI -->
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-header"><i class="fas fa-history"></i> LỊCH SỬ DỰ ĐOÁN</div>
+                <div id="aiHistory" class="history-scroll"></div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL XỔ SỐ ========== -->
+        <div id="panel-xoso" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-dice-d20"></i> XỔ SỐ 3 MIỀN
+                </div>
+                <div class="badge badge-gold"><i class="fas fa-star"></i> KẾT QUẢ MỚI NHẤT</div>
+            </div>
+            
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-map-marker-alt"></i> MIỀN BẮC</div>
+                    <div class="value-xl" style="color: #ffd700;">84230</div>
+                    <div style="margin-top: 20px;">Đặc biệt: 84230</div>
+                    <div>Lô tô: 23, 42, 84, 30</div>
+                    <div class="progress" style="margin-top: 15px;">
+                        <div class="progress-bar" style="width: 23%;"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-map-marker-alt"></i> MIỀN TRUNG</div>
+                    <div class="value-xl" style="color: #ffd700;">67541</div>
+                    <div style="margin-top: 20px;">Đặc biệt: 67541</div>
+                    <div>Lô tô: 67, 75, 54, 41</div>
+                    <div class="progress" style="margin-top: 15px;">
+                        <div class="progress-bar" style="width: 67%;"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-map-marker-alt"></i> MIỀN NAM</div>
+                    <div class="value-xl" style="color: #ffd700;">92763</div>
+                    <div style="margin-top: 20px;">Đặc biệt: 92763</div>
+                    <div>Lô tô: 92, 27, 76, 63</div>
+                    <div class="progress" style="margin-top: 15px;">
+                        <div class="progress-bar" style="width: 92%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dự đoán lô -->
+            <div class="ai-panel" style="margin-top: 30px;">
+                <div class="card-header"><i class="fas fa-robot"></i> AI DỰ ĐOÁN LÔ ĐỀ</div>
+                <div class="grid-6">
+                    <span class="badge badge-gold">23</span>
+                    <span class="badge badge-gold">42</span>
+                    <span class="badge badge-gold">67</span>
+                    <span class="badge badge-gold">84</span>
+                    <span class="badge badge-gold">91</span>
+                    <span class="badge badge-gold">76</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL RNG GENERATOR ========== -->
+        <div id="panel-rng" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-random"></i> RNG • RANDOM GENERATOR
+                </div>
+                <div class="badge badge-purple">ENTROPY: 7.89</div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-dice"></i> SỐ NGẪU NHIÊN</div>
+                    <div id="rngNumber" class="value-xxl" style="color: #50fa7b;">42</div>
+                    <div class="grid-2" style="margin-top: 25px;">
+                        <button id="rngGenerateBtn" class="btn-primary">TẠO SỐ</button>
+                        <button id="rngCopyBtn" class="btn-secondary">COPY</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-list"></i> CÁC LOẠI RNG</div>
+                    <div class="grid-2">
+                        <button class="btn-secondary" onclick="generateRNG('int',1,100)">1-100</button>
+                        <button class="btn-secondary" onclick="generateRNG('int',1,1000)">1-1000</button>
+                        <button class="btn-secondary" onclick="generateRNG('float')">Float 0-1</button>
+                        <button class="btn-secondary" onclick="generateRNG('color')">Màu sắc</button>
+                    </div>
+                    
+                    <div style="margin-top: 25px;">
+                        <div id="rngColor" style="width:100%; height:100px; border-radius:30px; background: linear-gradient(90deg, #ffd700, #ff69b4);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL WEATHER ========== -->
+        <div id="panel-weather" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-cloud-sun"></i> THỜI TIẾT
+                </div>
+                <div class="badge badge-blue"><i class="fas fa-map-pin"></i> Hà Nội</div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 30px;">
+                        <i class="fas fa-sun" style="font-size: 100px; color: #ffd700;"></i>
+                        <div>
+                            <div class="value-xl" style="color: #ffd700;">32°C</div>
+                            <div>Nắng nóng</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="grid-2">
+                        <div>Độ ẩm: 65%</div>
+                        <div>Gió: 12 km/h</div>
+                        <div>Áp suất: 1012 hPa</div>
+                        <div>UV: 8</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL NEWS ========== -->
+        <div id="panel-news" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-newspaper"></i> TIN TỨC 24/7
+                </div>
+                <div class="badge badge-gold"><i class="fas fa-sync-alt"></i> TỰ ĐỘNG CẬP NHẬT</div>
+            </div>
+            
+            <div id="newsContainer" style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="card">
+                    <div class="card-header">🚀 Kinh tế</div>
+                    <div>FED giữ nguyên lãi suất, thị trường phản ứng tích cực</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">₿ Crypto</div>
+                    <div>Bitcoin vượt mốc $67,000, altcoin đồng loạt tăng</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">📊 Chứng khoán</div>
+                    <div>VN-INDEX tăng 4.2 điểm, thanh khoản cải thiện</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== PANEL SETTINGS ========== -->
+        <div id="panel-settings" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-gear"></i> CÀI ĐẶT
+                </div>
+                <div class="badge badge-purple">CẤU HÌNH HỆ THỐNG</div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-palette"></i> GIAO DIỆN</div>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div><input type="checkbox" id="darkMode" checked> Chế độ tối</div>
+                        <div><input type="checkbox" id="soundEnabled"> Âm thanh</div>
+                        <div><input type="checkbox" id="autoSave" checked> Tự động lưu</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-database"></i> DỮ LIỆU</div>
+                    <button id="clearDataBtn" class="btn-danger" style="width:100%;">XÓA TẤT CẢ DỮ LIỆU</button>
+                    <button id="exportDataBtn" class="btn-secondary" style="margin-top:15px;">XUẤT DỮ LIỆU</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== MODAL ========== -->
+        <div id="modal" class="modal">
+            <div class="modal-content">
+                <h2 style="color: #ffd700; margin-bottom: 25px;">🔔 THÔNG BÁO</h2>
+                <p id="modalMessage" style="font-size: 18px;"></p>
+                <button onclick="closeModal()" class="btn-primary" style="margin-top: 25px;">ĐÓNG</button>
+            </div>
+        </div>
+        
+        <!-- ========== TOAST ========== -->
+        <div id="toast" class="toast">
+            <i class="fas fa-check-circle" style="color: #ffd700;"></i> Thông báo
+        </div>
+    </div>
+    
+    <script>
+        // ==========================================
+        // OMNI-KITTY ULTIMATE PRO MAX v7.0
+        // 15 MODULES + DATABASE + API SIMULATION
+        // ==========================================
+        
+        (function() {
+            "use strict";
+            
+            // ---------- GLOBAL ----------
+            const toast = document.getElementById('toast');
+            const modal = document.getElementById('modal');
+            const modalMessage = document.getElementById('modalMessage');
+            
+            function showToast(msg, type = 'success') {
+                toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}" style="color: #ffd700;"></i> ${msg}`;
+                toast.style.display = 'flex';
+                setTimeout(() => { toast.style.display = 'none'; }, 2500);
+            }
+            
+            function showModal(msg) {
+                modalMessage.textContent = msg;
+                modal.style.display = 'flex';
+            }
+            
+            window.closeModal = function() {
+                modal.style.display = 'none';
+            };
+            
+            // ---------- TAB SWITCHING ----------
+            const tabs = document.querySelectorAll('.tab');
+            const panels = document.querySelectorAll('.panel');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    panels.forEach(p => p.classList.remove('active-panel'));
+                    
+                    this.classList.add('active');
+                    const tabName = this.getAttribute('data-tab');
+                    document.getElementById(`panel-${tabName}`).classList.add('active-panel');
+                    
+                    showToast(`📊 Đã chuyển sang module ${this.textContent.trim()}`);
+                    
+                    // Update chart when switching
+                    if (tabName === 'dashboard') updateDashboardChart();
+                    if (tabName === 'taixiu') updateTxCharts();
+                    if (tabName === 'crypto') updateCryptoCharts();
+                });
+            });
+            
+            // ---------- DASHBOARD ----------
+            function updateDashboardChart() {
+                const ctx = document.getElementById('dashboardChart')?.getContext('2d');
+                if (!ctx) return;
+                
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+                        datasets: [{
+                            label: 'Lượt phân tích',
+                            data: [65, 72, 84, 78, 92, 110, 98],
+                            borderColor: '#ffd700',
+                            backgroundColor: 'rgba(255,215,0,0.1)',
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+            
+            // ---------- HASH MODULE ----------
+            const hashInput = document.getElementById('hashInput');
+            const hashAnalyzeBtn = document.getElementById('hashAnalyzeBtn');
+            const hashClearBtn = document.getElementById('hashClearBtn');
+            const hashLength = document.getElementById('hashLength');
+            const hashEntropy = document.getElementById('hashEntropy');
+            const hashType = document.getElementById('hashType');
+            const hashResult = document.getElementById('hashResult');
+            const algoGrid = document.getElementById('algoGrid');
+            const hashHistory = document.getElementById('hashHistory');
+            
+            let hashHistoryList = JSON.parse(localStorage.getItem('hashHistory')) || [];
+            
+            const HASH_ALGOS = [
+                { name: 'MD5', length: 32, bits: 128, pattern: /^[a-fA-F0-9]{32}$/ },
+                { name: 'SHA-1', length: 40, bits: 160, pattern: /^[a-fA-F0-9]{40}$/ },
+                { name: 'SHA-256', length: 64, bits: 256, pattern: /^[a-fA-F0-9]{64}$/ },
+                { name: 'SHA-512', length: 128, bits: 512, pattern: /^[a-fA-F0-9]{128}$/ },
+                { name: 'CRC32', length: 8, bits: 32, pattern: /^[a-fA-F0-9]{8}$/ },
+                { name: 'RIPEMD-160', length: 40, bits: 160, pattern: /^[a-fA-F0-9]{40}$/ }
+            ];
+            
+            function calculateEntropy(str) {
+                if (!str) return 0;
+                const freq = {};
+                for (let c of str) freq[c] = (freq[c] || 0) + 1;
+                let entropy = 0;
+                for (let c in freq) {
+                    const p = freq[c] / str.length;
+                    entropy -= p * Math.log2(p);
+                }
+                return parseFloat(entropy.toFixed(2));
+            }
+            
+            function updateHashHistory() {
+                let html = '';
+                hashHistoryList.slice(0, 10).forEach(item => {
+                    html += `<div class="badge badge-purple">🔍 ${item.substring(0, 20)}...</div>`;
+                });
+                hashHistory.innerHTML = html || '<div class="badge">Chưa có lịch sử</div>';
+            }
+            
+            hashAnalyzeBtn.addEventListener('click', function() {
+                const input = hashInput.value.trim();
+                if (!input) { showToast('Vui lòng nhập dữ liệu', 'warning'); return; }
+                
+                hashLength.textContent = input.length;
+                hashEntropy.textContent = calculateEntropy(input);
+                
+                const isHex = /^[a-fA-F0-9]+$/.test(input);
+                hashType.innerHTML = isHex ? '<span class="badge badge-green">HEX</span>' : '<span class="badge badge-purple">TEXT</span>';
+                
+                let matched = HASH_ALGOS.filter(a => a.pattern.test(input));
+                let algoHtml = '';
+                
+                if (matched.length > 0) {
+                    hashResult.innerHTML = `🔐 ${matched[0].name}: ${input.substring(0, 50)}${input.length > 50 ? '...' : ''}`;
+                } else if (isHex) {
+                    hashResult.innerHTML = `🔐 Hash lạ (${input.length} hex) • Có thể là ${input.length * 4} bit`;
+                } else {
+                    hashResult.innerHTML = `📄 Văn bản thường: "${input.substring(0, 50)}${input.length > 50 ? '...' : ''}"`;
+                }
+                
+                HASH_ALGOS.forEach(algo => {
+                    const match = matched.some(m => m.name === algo.name);
+                    algoHtml += `<span class="badge ${match ? 'badge-green' : 'badge-purple'}">${algo.name} ${match ? '✅' : ''}</span>`;
+                });
+                
+                algoGrid.innerHTML = algoHtml;
+                
+                // Save to history
+                hashHistoryList.unshift(input);
+                if (hashHistoryList.length > 20) hashHistoryList.pop();
+                localStorage.setItem('hashHistory', JSON.stringify(hashHistoryList));
+                updateHashHistory();
+                
+                showToast('✅ Phân tích hash hoàn tất');
+            });
+            
+            hashClearBtn.addEventListener('click', function() {
+                hashInput.value = '';
+                hashLength.textContent = '0';
+                hashEntropy.textContent = '0.00';
+                hashType.innerHTML = '<span class="badge badge-purple">---</span>';
+                hashResult.innerHTML = '🔐 Chưa phân tích';
+                algoGrid.innerHTML = '';
+                showToast('🧹 Đã xóa dữ liệu');
+            });
+            
+            window.generateHash = function(algo) {
+                const text = hashInput.value.trim() || 'hello';
+                let hash = '';
+                
+                try {
+                    if (algo === 'MD5') hash = CryptoJS.MD5(text).toString();
+                    else if (algo === 'SHA1') hash = CryptoJS.SHA1(text).toString();
+                    else if (algo === 'SHA256') hash = CryptoJS.SHA256(text).toString();
+                    else if (algo === 'SHA512') hash = CryptoJS.SHA512(text).toString();
+                    else if (algo === 'RIPEMD160') hash = CryptoJS.RIPEMD160(text).toString();
+                    
+                    hashInput.value = hash;
+                    showToast(`✅ Đã tạo ${algo}: ${hash.substring(0, 20)}...`);
+                    hashAnalyzeBtn.click();
+                } catch (e) {
+                    showToast('❌ Lỗi tạo hash', 'error');
+                }
+            };
+            
+            // ---------- TÀI XỈU MODULE ----------
+            let txHistory = JSON.parse(localStorage.getItem('txHistory')) || [];
+            let txCurrent = 'tai';
+            
+            const taiBtn = document.getElementById('taiBtn');
+            const xiuBtn = document.getElementById('xiuBtn');
+            const addTxBtn = document.getElementById('addTxBtn');
+            const txHistoryList = document.getElementById('txHistoryList');
+            const taiStat = document.getElementById('taiStat');
+            const xiuStat = document.getElementById('xiuStat');
+            const totalStat = document.getElementById('totalStat');
+            const txPrediction = document.getElementById('txPrediction');
+            const txProgressBar = document.getElementById('txProgressBar');
+            const txPattern = document.getElementById('txPattern');
+            const predictTxBtn = document.getElementById('predictTxBtn');
+            const taiProgress = document.getElementById('taiProgress');
+            const bệtProb = document.getElementById('bệtProb');
+            const cau11Prob = document.getElementById('cau11Prob');
+            const cau22Prob = document.getElementById('cau22Prob');
+            
+            let txPieChart;
+            
+            taiBtn.addEventListener('click', function() {
+                taiBtn.style.background = '#00c85355';
+                xiuBtn.style.background = 'transparent';
+                txCurrent = 'tai';
+            });
+            
+            xiuBtn.addEventListener('click', function() {
+                xiuBtn.style.background = '#ff4d4d55';
+                taiBtn.style.background = 'transparent';
+                txCurrent = 'xiu';
+            });
+            
+            function updateTxCharts() {
+                const tai = txHistory.filter(r => r === 'tai').length;
+                const xiu = txHistory.filter(r => r === 'xiu').length;
+                
+                taiStat.textContent = tai;
+                xiuStat.textContent = xiu;
+                totalStat.textContent = txHistory.length;
+                
+                if (txHistory.length > 0) {
+                    taiProgress.style.width = (tai / txHistory.length * 100) + '%';
+                } else {
+                    taiProgress.style.width = '0%';
+                }
+                
+                // History display
+                let html = '';
+                txHistory.slice(0, 50).forEach((r, i) => {
+                    html += `<span class="badge ${r === 'tai' ? 'badge-green' : 'badge-red'}" style="margin:5px;">${r === 'tai' ? '🎲' : '⚀'} #${i+1}</span>`;
+                });
+                txHistoryList.innerHTML = html || '<span class="badge badge-purple">Chưa có dữ liệu</span>';
+                
+                // Pie chart
+                const ctx = document.getElementById('txPieChart')?.getContext('2d');
+                if (ctx) {
+                    if (txPieChart) txPieChart.destroy();
+                    txPieChart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['TÀI', 'XỈU'],
+                            datasets: [{
+                                data: [tai, xiu],
+                                backgroundColor: ['#00c853', '#ff4d4d'],
+                                borderColor: '#0f0f2a',
+                                borderWidth: 3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } }
+                        }
+                    });
+                }
+            }
+            
+            addTxBtn.addEventListener('click', function() {
+                txHistory.unshift(txCurrent);
+                if (txHistory.length > 50) txHistory.pop();
+                localStorage.setItem('txHistory', JSON.stringify(txHistory));
+                updateTxCharts();
+                showToast(`✅ Đã thêm ${txCurrent === 'tai' ? 'TÀI' : 'XỈU'}`);
+            });
+            
+            predictTxBtn.addEventListener('click', function() {
+                if (txHistory.length < 3) {
+                    showToast('Cần ít nhất 3 kết quả để dự đoán', 'warning');
+                    return;
+                }
+                
+                const last = txHistory[0];
+                const lastTwo = txHistory.slice(0, 2).every(r => r === 'tai');
+                const lastThree = txHistory.slice(0, 3).every(r => r === 'tai');
+                
+                let prediction = '';
+                let conf = 50;
+                let pattern = '';
+                
+                // Tính xác suất các loại cầu
+                let betCount = 0, cau11Count = 0, cau22Count = 0;
+                
+                if (lastThree) {
+                    prediction = last === 'tai' ? 'XỈU' : 'TÀI';
+                    conf = 82;
+                    pattern = 'Cầu bệt 3';
+                    betCount = 82;
+                } else if (lastTwo) {
+                    prediction = last === 'tai' ? 'TÀI' : 'XỈU';
+                    conf = 73;
+                    pattern = 'Cầu bệt 2';
+                    betCount = 73;
+                } else {
+                    prediction = last === 'tai' ? 'XỈU' : 'TÀI';
+                    conf = 68;
+                    pattern = 'Cầu 1-1';
+                    cau11Count = 68;
+                }
+                
+                // Kiểm tra cầu 2-2
+                if (txHistory.length >= 4) {
+                    if (txHistory[0] === txHistory[1] && txHistory[2] === txHistory[3] && txHistory[0] !== txHistory[2]) {
+                        cau22Count = 75;
+                        if (cau22Count > conf) {
+                            prediction = txHistory[2] === 'tai' ? 'XỈU' : 'TÀI';
+                            conf = cau22Count;
+                            pattern = 'Cầu 2-2';
+                        }
+                    }
+                }
+                
+                txPrediction.textContent = prediction;
+                txProgressBar.style.width = conf + '%';
+                txPattern.innerHTML = `📊 ${pattern} • Độ tin cậy ${conf}%`;
+                
+                // Update probabilities
+                bệtProb.textContent = betCount + '%';
+                cau11Prob.textContent = cau11Count + '%';
+                cau22Prob.textContent = cau22Count + '%';
+                
+                showToast(`🎯 Dự đoán: ${prediction} (${conf}%)`);
+            });
+            
+            // ---------- CRYPTO MODULE ----------
+            function updateCryptoPrices() {
+                const btc = 67420 + Math.floor(Math.random() * 1000 - 500);
+                const eth = 3250 + Math.floor(Math.random() * 100 - 50);
+                const sol = 145.8 + (Math.random() * 15 - 7.5);
+                
+                document.getElementById('btcPrice').textContent = '$' + btc.toLocaleString();
+                document.getElementById('ethPrice').textContent = '$' + eth.toLocaleString();
+                document.getElementById('solPrice').textContent = '$' + sol.toFixed(2);
+                
+                const btcChange = (2.1 + Math.random() * 3).toFixed(2);
+                const ethChange = (1.1 + Math.random() * 2).toFixed(2);
+                const solChange = (5.6 + Math.random() * 4).toFixed(2);
+                
+                document.getElementById('btcChange').innerHTML = '+' + btcChange + '%';
+                document.getElementById('ethChange').innerHTML = '-' + ethChange + '%';
+                document.getElementById('solChange').innerHTML = '+' + solChange + '%';
+                
+                document.getElementById('btcChange').style.color = '#00c853';
+                document.getElementById('ethChange').style.color = '#ff4d4d';
+                document.getElementById('solChange').style.color = '#00c853';
+            }
+            
+            function updateCryptoCharts() {
+                const ctx = document.getElementById('cryptoChart')?.getContext('2d');
+                if (!ctx) return;
+                
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                        datasets: [{
+                            label: 'BTC',
+                            data: [65200, 66800, 66100, 67500, 67200, 67420],
+                            borderColor: '#f7931a',
+                            backgroundColor: 'rgba(247,147,26,0.1)',
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+            
+            setInterval(updateCryptoPrices, 10000);
+            
+            // ---------- AI MODULE ----------
+            const volSlider = document.getElementById('volSlider');
+            const volmSlider = document.getElementById('volmSlider');
+            const sentSlider = document.getElementById('sentSlider');
+            const aiConfSlider = document.getElementById('aiConfSlider');
+            const volVal = document.getElementById('volVal');
+            const volmVal = document.getElementById('volmVal');
+            const sentVal = document.getElementById('sentVal');
+            const aiConfSliderVal = document.getElementById('aiConfSliderVal');
+            const runAIBtn = document.getElementById('runAIBtn');
+            
+            volSlider.addEventListener('input', () => volVal.textContent = volSlider.value + '%');
+            volmSlider.addEventListener('input', () => volmVal.textContent = volmSlider.value + '%');
+            sentSlider.addEventListener('input', () => sentVal.textContent = sentSlider.value + '%');
+            aiConfSlider.addEventListener('input', () => aiConfSliderVal.textContent = aiConfSlider.value + '%');
+            
+            runAIBtn.addEventListener('click', function() {
+                const vol = parseInt(volSlider.value);
+                const volm = parseInt(volmSlider.value);
+                const sent = parseInt(sentSlider.value);
+                const conf = parseInt(aiConfSlider.value);
+                
+                const txResult = vol > 50 ? 'TÀI' : 'XỈU';
+                const btcResult = sent > 60 ? 'MUA' : (sent < 40 ? 'BÁN' : 'CHỜ');
+                const hashResult = volm > 50 ? 'AN TOÀN' : 'CẢNH GIÁC';
+                
+                document.getElementById('aiTx').textContent = txResult;
+                document.getElementById('aiBtc').textContent = btcResult;
+                document.getElementById('aiHash').textContent = hashResult;
+                
+                document.getElementById('probTai').textContent = vol + '%';
+                document.getElementById('probXiu').textContent = (100 - vol) + '%';
+                document.getElementById('trendBtc').textContent = btcResult;
+                document.getElementById('aiConfidence').textContent = conf + '%';
+                
+                // Radar chart
+                const ctx = document.getElementById('aiRadarChart')?.getContext('2d');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Tài Xỉu', 'Crypto', 'Hash', 'Stock', 'Xổ Số'],
+                            datasets: [{
+                                data: [vol, sent, volm, 65, 42],
+                                backgroundColor: 'rgba(255,215,0,0.2)',
+                                borderColor: '#ffd700',
+                                pointBackgroundColor: '#ffd700'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+                
+                showToast('🧠 AI tổng hợp hoàn tất!');
+            });
+            
+            // ---------- RNG MODULE ----------
+            const rngNumber = document.getElementById('rngNumber');
+            const rngGenerateBtn = document.getElementById('rngGenerateBtn');
+            const rngCopyBtn = document.getElementById('rngCopyBtn');
+            
+            window.generateRNG = function(type, min = 1, max = 100) {
+                let result;
+                if (type === 'int') {
+                    result = Math.floor(Math.random() * (max - min + 1)) + min;
+                    rngNumber.textContent = result;
+                } else if (type === 'float') {
+                    result = Math.random().toFixed(4);
+                    rngNumber.textContent = result;
+                } else if (type === 'color') {
+                    const r = Math.floor(Math.random() * 256);
+                    const g = Math.floor(Math.random() * 256);
+                    const b = Math.floor(Math.random() * 256);
+                    document.getElementById('rngColor').style.background = `rgb(${r},${g},${b})`;
+                    rngNumber.textContent = `#${r.toString(16)}${g.toString(16)}${b.toString(16)}`;
+                }
+                showToast('🎲 Đã tạo số ngẫu nhiên');
+            };
+            
+            rngGenerateBtn.addEventListener('click', () => generateRNG('int', 1, 100));
+            
+            rngCopyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(rngNumber.textContent);
+                showToast('📋 Đã copy vào clipboard');
+            });
+            
+            // ---------- SETTINGS ----------
+            const clearDataBtn = document.getElementById('clearDataBtn');
+            clearDataBtn.addEventListener('click', function() {
+                if (confirm('Bạn có chắc muốn xóa tất cả dữ liệu?')) {
+                    localStorage.clear();
+                    txHistory = [];
+                    hashHistoryList = [];
+                    showModal('✅ Đã xóa toàn bộ dữ liệu!');
+                }
+            });
+            
+            // ---------- INIT ----------
+            updateDashboardChart();
+            updateTxCharts();
+            updateCryptoPrices();
+            updateCryptoCharts();
+            updateHashHistory();
+            
+            // Online users simulation
+            setInterval(() => {
+                document.getElementById('onlineUsers').textContent = 1200 + Math.floor(Math.random() * 200);
+            }, 5000);
+            
+            showToast('✨ OMNI-KITTY 7.0 PRO MAX đã sẵn sàng!');
+        })();
+    </script>
+</body>
+</html>
